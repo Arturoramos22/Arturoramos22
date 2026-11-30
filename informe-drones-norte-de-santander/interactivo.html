@@ -1,0 +1,170 @@
+<title>Drones en Norte de Santander</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: balance de derechos humanos para prensa
+   IDEA la ficha de conclusiones impresa, ahora consultable
+   PICTURE columnas por mes y barras por municipio, enmarcadas
+   COLOUR blanco, negro, rojo #C8102E solo en cifras clave y máximos
+   TYPE Inter 800 + Inter
+   LAYOUT cifras arriba, dos recuadros de gráficas, detalle filtrable; en teléfono todo en una columna */
+:root{color-scheme:light;--bg:#fff;--ink:#000;--mute:#4a4a4a;--red:#C8102E;--line:#000;--soft:#f2f2f2}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding-block:clamp(28px,5vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-size:clamp(28px,4.6vw,42px);line-height:1.08;letter-spacing:-.02em;margin:0;font-weight:700}
+.sub{margin:6px 0 0;font-size:18px}
+.hero{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:40px 0 18px;text-align:center}
+.hero b{display:block;font-size:clamp(52px,11vw,104px);line-height:1;font-weight:800;letter-spacing:-.03em;color:var(--red);font-variant-numeric:tabular-nums}
+.hero span{font-size:clamp(15px,2.2vw,20px)}
+.sum{text-align:center;font-weight:600;font-size:clamp(15px,2.2vw,19px);margin:0 0 28px}
+.box{border:3px solid var(--line);border-radius:18px;padding:22px clamp(16px,3vw,32px) 22px;margin-bottom:20px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 16px;margin-bottom:14px}
+h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.hint{font-size:14px;color:var(--mute)}
+.seg{display:inline-flex;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin:0 0 20px}
+.seg button{font:600 15px Inter,sans-serif;border:0;background:var(--bg);color:var(--ink);padding:9px 18px;min-height:40px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.cols{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));align-items:end;gap:clamp(4px,1.4vw,14px);height:250px;padding-top:28px}
+.col{all:unset;cursor:pointer;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.col .v{font-size:15px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.col .bar{width:100%;background:var(--ink);border-radius:2px;min-height:3px;transition:height .35s ease}
+.col.max .bar{background:var(--red)}
+.col .m{font-size:13px;margin-top:8px;height:18px}
+.col.sel .m{font-weight:800}
+.col.sel .m::after{content:"";display:block;width:16px;height:3px;background:var(--ink);margin:2px auto 0}
+.col:hover .bar,.row:hover .bar{opacity:.75}
+.col:focus-visible,.row:focus-visible{outline:3px solid var(--red);outline-offset:3px;border-radius:4px}
+.rows{display:grid;gap:6px}
+.row{all:unset;cursor:pointer;display:grid;grid-template-columns:110px minmax(0,1fr);align-items:center;gap:12px;padding:5px 0}
+.row .n{font-size:16px}
+.row.sel .n{font-weight:800}
+.track{display:flex;align-items:center;gap:10px}
+.row .bar{height:22px;width:calc(var(--w)*62%);background:var(--ink);border-radius:2px;flex:none;transition:width .35s ease}
+.row.max .bar{background:var(--red)}
+.row .v{white-space:nowrap;font-size:15px}
+.row .v b{font-weight:700}
+.det .head{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{font:600 14px Inter,sans-serif;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;cursor:pointer}
+.chip.clear{border-color:transparent;text-decoration:underline}
+.tot{font-size:17px;margin:0 0 12px}
+.tot b{color:var(--red)}
+.scroll{overflow-x:auto;max-height:520px;overflow-y:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:700;padding:8px 8px;border-bottom:2px solid var(--ink);position:sticky;top:0;background:var(--bg)}
+td{padding:9px 8px;border-bottom:1px solid #d9d9d9;vertical-align:top}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.f{white-space:nowrap}
+.empty{padding:16px 0;color:var(--mute)}
+.note h2{margin-bottom:6px}
+.note p{margin:0;font-size:17px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 24px;margin-top:36px;font-size:14px}
+footer .firma{font-weight:600;font-size:18px}
+@media(max-width:600px){
+.cols{height:210px}
+.col .v{font-size:13px}
+.row{grid-template-columns:84px minmax(0,1fr);gap:6px}
+.row .v{font-size:12px}
+.row .bar{width:calc(var(--w)*28%);height:18px}
+.track{gap:6px}
+table{font-size:13px}
+.stack thead{display:none}
+.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #d9d9d9}
+.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}
+.stack td::before{content:attr(data-l);font-weight:600;text-align:left}
+.stack td.num{text-align:right}
+}
+@media(prefers-reduced-motion:reduce){.col .bar,.row .bar{transition:none}}
+</style>
+
+<div class="wrap">
+<h1>Ataques con drones en Norte de Santander</h1>
+<p class="sub">2026 · corte al 30 de noviembre</p>
+
+<div class="hero">
+<div><b>67</b><span>ataques</span></div>
+<div><b>119</b><span>víctimas directas</span></div>
+<div><b>10</b><span>municipios</span></div>
+</div>
+<p class="sum">20 fallecidos · 99 heridos · 60 víctimas civiles</p>
+
+<div class="seg" role="group" aria-label="Medida de las gráficas">
+<button type="button" id="mAt" aria-pressed="true">Ataques</button>
+<button type="button" id="mVi" aria-pressed="false">Víctimas</button>
+</div>
+
+<section class="box">
+<div class="head"><h2 id="tMes">Ataques por mes</h2><span class="hint">Toca un mes para ver sus casos</span></div>
+<div class="cols" id="cols"></div>
+</section>
+
+<section class="box">
+<div class="head"><h2 id="tMun">Municipios afectados</h2><span class="hint">Toca un municipio para ver sus casos</span></div>
+<div class="rows" id="rows"></div>
+</section>
+
+<section class="box det">
+<div class="head"><h2 id="dTitle">Casos</h2></div>
+<div class="chips" id="chips"></div>
+<p class="tot" id="dTot"></p>
+<div class="scroll"><table class="stack"><thead><tr><th>Fecha</th><th>Lugar</th><th>Fallecidos</th><th>Heridos</th><th>Afectaciones</th></tr></thead><tbody id="tb"></tbody></table></div>
+</section>
+
+<section class="note">
+<h2>Primer ataque en Cúcuta</h2>
+<p>23 de noviembre: 3 civiles heridos, entre ellos un bebé de 17 meses.</p>
+</section>
+
+<footer><span>Fuente: CORPOREDDEH</span><span class="firma">Mg. Carlos Arturo Ramos Mejía</span></footer>
+</div>
+
+<script>
+{
+const D=[[1,"Ene",16,"Tibú","Tibú (Vereda Palmeras)",0,0,1,4,"Sin registro de Daños materiales"],[2,"Ene",29,"El Tarra","El Tarra (Corregimiento Filo El Gringo)",1,0,0,0,"Vehículo."],[3,"Feb",2,"Sardinata","Sardinata (Vereda Planadas)",0,0,0,1,"Sin registro de Daños materiales"],[4,"Feb",22,"Tibú","Tibú (Vereda Caño Indio)",0,0,0,1,"Sin registro de Daños materiales"],[5,"Mar",9,"El Tarra","El Tarra (Vereda Aires del Catatumbo)",0,0,0,0,"Viviendas, cultivos, animales."],[6,"Mar",10,"El Tarra","El Tarra (Kilómetro 77)",0,0,0,0,"Viviendas, cultivos, animales."],[7,"Mar",12,"El Tarra","El Tarra (Corregimiento Filo El Gringo)",0,0,0,0,"Amenazas, confinamiento, desplazamiento preventivo."],[8,"Abr",6,"El Tarra","El Tarra (Vereda Cuatro esquinas)",0,4,0,0,"Viviendas, cultivos, animales."],[9,"May",4,"Tibú","Tibú (Vereda Buenos aires)",0,0,0,0,"Viviendas, animales."],[10,"May",23,"Tibú","Tibú (Vereda Barranca)",0,0,0,0,"Viviendas, animales, desplazamientos."],[11,"May",24,"Tibú","Tibú (Sector Barco la Silla)",0,0,1,7,"Sin registro de Daños materiales"],[12,"May",27,"Convención","Convención (Base Militar La Esmeralda)",0,0,0,0,"Daños Materiales, Base militar."],[13,"Jun",2,"Teorama","Teorama (Vereda Los Negritos)",0,0,1,1,"Sin registro."],[14,"Jun",2,"El Tarra","El Tarra (Vereda Puerto Catatumbo)",0,0,1,1,"Viviendas animales y cultivos."],[15,"Jun",18,"Tibú","Tibú (Vereda la 42 KM 25)",1,5,0,0,"Viviendas destruidas."],[16,"Jun",18,"Tibú","Tibú (Vereda Galán KM 25)",0,1,0,0,"Daños materiales, Iglesia Cristiana."],[17,"Jun",28,"El Tarra","El Tarra (Área Rural)",0,0,1,4,"Instalaciones Militares."],[18,"Jul",9,"Tibú","Tibú (Aeropuerto)",0,3,0,0,"Daños Materiales, Instalaciones del Aeropuerto."],[19,"Ago",3,"El Tarra","El Tarra (Corregimiento Filo El Gringo)",0,0,0,0,"Viviendas destruidas, animales y cultivos."],[20,"Ago",6,"Tibú","Tibú (Vereda Miramontes, sector Tres Curvas, corregimiento Campo Tres)",0,2,0,0,"Viviendas destruidas, animales y cultivos."],[21,"Ago",13,"Convención","Convención (Base Militar La Esmeralda)",0,0,0,2,"Daños materiales a la Base Militar, 43 drones lanzados."],[22,"Ago",14,"El Carmen","El Carmen, Zona Rural",0,0,1,4,"Tropas del Batallón Especial Energético y Vial No. 10. Afectación a tropas."],[23,"Ago",14,"Sardinata","Sardinata (Corregimiento San Martín de Loba - sector Mate Lata)",0,6,1,0,"Viviendas destruidas, animales y vehículos."],[24,"Ago",15,"Ábrego","Ábrego (Sector Los Piñitos, Vía Ábrego- Ocaña)",0,0,1,6,"Vehículo blindado y daños materiales."],[25,"Ago",17,"El Tarra","El Tarra (Corregimiento Filo El Gringo)",0,0,0,0,"Viviendas afectadas y animales"],[26,"Ago",21,"El Zulia","El Zulia La Ye de Astilleros",0,0,0,0,"Daños materiales en la subestación policial."],[27,"Ago",21,"Tibú","Tibú (Corregimiento Campo Dos, zona rural)",0,0,0,0,"Daños en instalaciones policiales."],[28,"Ago",21,"Tibú","Tibú (Petrólea)",0,0,0,0,"Daños en instalaciones policiales."],[29,"Ago",24,"Tibú","Tibú (Corregimiento Campo Dos, zona rural)",0,0,0,0,"Viviendas destruidas, desplazamientos y confinamientos."],[30,"Sep",4,"Ocaña","Ocaña – Batallón de Infantería N.º 5",0,0,3,4,"Daños materiales en alojamientos e infraestructura militar y Aeronave de la Fuerza Aérea."],[31,"Sep",4,"El Carmen","El Carmen (Corregimiento de Guamalito)",0,0,0,3,"Daños Subestación de policía."],[32,"Sep",7,"El Carmen","El Carmen (Corregimiento de Guamalito)",0,0,0,0,"Daños materiales a la subestación de policía."],[33,"Sep",14,"Tibú","Tibú, Zona rural",0,0,0,0,"Cultivos y animales."],[34,"Sep",14,"El Tarra","El Tarra (Vereda Miraflores)",0,2,0,0,"Viviendas, vehículos, cultivos, animales."],[35,"Sep",20,"El Tarra","El Tarra (Corregimiento Filo El Gringo Vereda El Diviso)",0,1,0,0,"Afectaciones a viviendas, animales y cultivos."],[36,"Sep",20,"El Carmen","El Carmen, Zona Rural",0,1,0,0,"Daños materiales, subestación de policía."],[37,"Sep",30,"Tibú","Tibú, (Sector Socuavo Corregimiento campo 2)",0,0,0,0,"Ataque contra un establecimiento comercial y daños materiales."],[38,"Oct",3,"Tibú","Tibú, (Corregimiento Versalles)",0,4,0,0,"Un (1) menor y tres adultos, seis (6) viviendas afectadas, una (1) destruida."],[39,"Oct",7,"Tibú","Tibú, (Corregimiento de La Angalia)",0,0,0,0,"Viviendas, animales y cultivos. Enfrentamientos entre el ELN y Disidencias de la FARC."],[40,"Oct",9,"Sardinata","Sardinata (Corregimiento Luis Vero)",0,3,0,0,"Dos (2) viviendas, templo parroquial y animales."],[41,"Oct",11,"Sardinata","Sardinata (Vereda la Frían, Corregimiento Luis Vero)",0,0,0,0,"Destrucción del Casino de Alimentación de los Mineros."],[42,"Oct",17,"Tibú","Tibú (Vereda La Galicia)",0,0,0,0,"Desplazamientos de la población civil entre ELN y Frente 33;"],[43,"Oct",17,"Sardinata","Sardinata (Vereda Corinto, Corregimiento de San Martín de Loba)",0,0,0,0,"Desplazamientos y quema de un vehículo que transportaba corozo."],[44,"Oct",18,"Tibú","Tibú (Vereda Palermo, Corregimiento Campo 2)",0,0,0,0,"Desplazamientos y afectaciones a viviendas."],[45,"Oct",18,"El Tarra","El Tarra (Vereda Playa Cotiza)",0,0,0,0,"Vivienda destruida, animales y cultivos."],[46,"Oct",19,"Tibú","Tibú (Vereda Guayabales, corregimiento de Versalles)",0,0,0,0,"Enfrentamientos, temor en la población civil."],[47,"Oct",19,"El Carmen","El Carmen (Casco urbano, estación de Policía)",0,0,0,0,"Daños en la infraestructura Policial."],[48,"Oct",20,"Tibú","Tibú (Kilómetro 18 Vía Tibú La Gabarra)",0,0,0,0,"Desplazamientos y afectaciones a viviendas."],[49,"Oct",21,"El Tarra","El Tarra (Barrio Villa Esperanza)",0,2,0,0,"Entre ellas; una (1) menor de edad. Se reportaron temor entre los habitantes y restricciones a la movilidad."],[50,"Oct",29,"El Tarra","El Tarra (Vereda Kilómetro 90)",0,3,0,0,"Dos jóvenes y un adulto mayor resultaron heridos."],[51,"Nov",3,"Tibú","Tibú (Sector La Llana, zona rural)",0,0,0,1,"Sin registro de daños materiales"],[52,"Nov",8,"Tibú","Tibú (Corregimiento de Versalles, Zona rural)",0,0,0,0,"Afectaciones a viviendas."],[53,"Nov",9,"Tibú","Tibú (Vereda El Diamante, Zona rural)",1,2,0,0,"Cuatro (4) viviendas afectadas durante este hecho."],[54,"Nov",12,"El Tarra","El Tarra (Corregimiento Filo el Gringo)",0,10,0,0,"Viviendas y establecimientos comerciales, incluido un local comercial y animales."],[55,"Nov",12,"Tibú","Tibú (Vereda Barco La Silla)",0,0,4,5,"Ataque con 20 artefactos explosivos contra tropas del Batallón de Operaciones Terrestres N.º 10, Sin registro de daños estructurales."],[56,"Nov",14,"Sardinata","Sardinata (Vereda Santa Cruz, Corregimiento Luis Vero)",0,0,0,0,"Evacuación preventiva de familias y daños materiales."],[57,"Nov",15,"Tibú","Tibú (Corregimiento Pacelli)",0,1,0,0,"Una (1) Vivienda afectada animales y cultivos."],[58,"Nov",16,"Sardinata","Sardinata (Corregimiento San Martín de Loba)",0,0,0,0,"Viviendas, animales y cultivos."],[59,"Nov",18,"Tibú","Tibú (Corregimiento Pacelli)",0,0,0,0,"Una vivienda destruida."],[60,"Nov",19,"Tibú","Tibú (Vereda el Diamante sector Miramontes)",1,0,0,0,"Viviendas, animales."],[61,"Nov",20,"Tibú","Tibú (Sector La Talanquera)",1,0,0,0,"Viviendas, animales."],[62,"Nov",20,"El Tarra","El Tarra (Kilómetro 77, Zona Rural)",0,1,0,0,"Una (1) niña de dos años herida; viviendas, animales."],[63,"Nov",21,"El Tarra","El Tarra (Vereda La Paz)",0,0,0,0,"Vivienda habitada por una familia con daños materiales."],[64,"Nov",22,"Tibú","Tibú (Corregimiento Campo Dos, subestación de Policía)",0,0,0,0,"Explosivo cayó en el patio de la subestación; sin víctimas."],[65,"Nov",23,"Cúcuta","San José de Cúcuta (Barrio Tasajero, Comando de Policía de Norte de Santander)",0,3,0,0,"Dos mujeres y un bebé de 17 meses heridos; cerca de 60 viviendas y un hotel averiados."],[66,"Nov",24,"Tibú","Tibú (Corregimiento Campo Dos, zona rural)",0,1,0,0,"Un civil con quemaduras; destrucción total de su vivienda."],[67,"Nov",27,"Ocaña","Ocaña (Corregimiento Otaré, subestación de Policía)",0,0,0,0,"Daños materiales en la parte posterior de la subestación."]];
+const MES=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov'];
+const MESL={Ene:'Enero',Feb:'Febrero',Mar:'Marzo',Abr:'Abril',May:'Mayo',Jun:'Junio',Jul:'Julio',Ago:'Agosto',Sep:'Septiembre',Oct:'Octubre',Nov:'Noviembre'};
+const rows=D.map(r=>({no:r[0],mes:r[1],dia:r[2],muni:r[3],lugar:r[4],cf:r[5],ch:r[6],ff:r[7],fh:r[8],af:r[9],tot:r[5]+r[6]+r[7]+r[8]}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const st={metric:'at',mes:'Nov',muni:null};
+const val=list=>st.metric==='at'?list.length:list.reduce((a,r)=>a+r.tot,0);
+const word=(n,m)=>m==='at'?(n===1?'ataque':'ataques'):(n===1?'víctima':'víctimas');
+const munis=[...new Set(rows.map(r=>r.muni))];
+const $=id=>document.getElementById(id);
+function drawCols(){
+  const v=MES.map(m=>val(rows.filter(r=>r.mes===m))),mx=Math.max(...v);
+  $('tMes').textContent=(st.metric==='at'?'Ataques':'Víctimas directas')+' por mes';
+  $('cols').innerHTML=MES.map((m,i)=>`<button class="col${v[i]===mx?' max':''}${st.mes===m?' sel':''}" data-m="${m}" aria-pressed="${st.mes===m}" aria-label="${MESL[m]}: ${v[i]} ${word(v[i],st.metric)}"><span class="v">${v[i]}</span><span class="bar" style="height:${(v[i]/mx*100).toFixed(1)}%"></span><span class="m">${m[0]}</span></button>`).join('');
+}
+function drawRows(){
+  const L=munis.map(m=>{const l=rows.filter(r=>r.muni===m);return{m,a:l.length,v:l.reduce((s,r)=>s+r.tot,0)}});
+  const key=st.metric==='at'?'a':'v';
+  L.sort((x,y)=>y[key]-x[key]||y.a-x.a||x.m.localeCompare(y.m));
+  const mx=L[0][key];
+  $('tMun').textContent=st.metric==='at'?'Municipios afectados':'Víctimas directas por municipio';
+  $('rows').innerHTML=L.map(o=>`<button class="row${o[key]===mx?' max':''}${st.muni===o.m?' sel':''}" data-u="${esc(o.m)}" aria-pressed="${st.muni===o.m}"><span class="n">${esc(o.m)}</span><span class="track"><span class="bar" style="--w:${(o[key]/mx).toFixed(3)}"></span><span class="v"><b>${o.a}</b> ${word(o.a,'at')} · ${o.v} ${word(o.v,'vi')}</span></span></button>`).join('');
+}
+function drawDet(){
+  const l=rows.filter(r=>(!st.mes||r.mes===st.mes)&&(!st.muni||r.muni===st.muni));
+  const parts=[st.muni,st.mes?MESL[st.mes]:null].filter(Boolean);
+  $('dTitle').textContent=parts.length?'Casos: '+parts.join(' · '):'Todos los casos de 2026';
+  const chips=[];
+  if(st.mes)chips.push(`<button class="chip" data-x="mes">${esc(MESL[st.mes])} ✕</button>`);
+  if(st.muni)chips.push(`<button class="chip" data-x="muni">${esc(st.muni)} ✕</button>`);
+  if(chips.length)chips.push('<button class="chip clear" data-x="all">Ver todo el año</button>');
+  $('chips').innerHTML=chips.join('');
+  const v=l.reduce((a,r)=>a+r.tot,0),f=l.reduce((a,r)=>a+r.cf+r.ff,0),h=l.reduce((a,r)=>a+r.ch+r.fh,0);
+  $('dTot').innerHTML=`<b>${l.length}</b> ${word(l.length,'at')} · <b>${v}</b> ${word(v,'vi')} directas (${f} fallecidos, ${h} heridos)`;
+  $('tb').innerHTML=l.length?l.slice().reverse().map(r=>`<tr><td class="f" data-l="Fecha">${r.dia} ${esc(r.mes.toLowerCase())}</td><td data-l="Lugar">${esc(r.lugar)}</td><td class="num" data-l="Fallecidos">${r.cf+r.ff}</td><td class="num" data-l="Heridos">${r.ch+r.fh}</td><td data-l="Afectaciones">${esc(r.af)}</td></tr>`).join(''):'<tr><td colspan="5" class="empty">No hay casos con esta combinación.</td></tr>';
+}
+function all(){drawCols();drawRows();drawDet()}
+$('cols').addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)return;st.mes=st.mes===b.dataset.m?null:b.dataset.m;all()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('.row');if(!b)return;st.muni=st.muni===b.dataset.u?null:b.dataset.u;all()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const x=b.dataset.x;if(x==='mes'||x==='all')st.mes=null;if(x==='muni'||x==='all')st.muni=null;all()});
+const setM=m=>{st.metric=m;$('mAt').setAttribute('aria-pressed',m==='at');$('mVi').setAttribute('aria-pressed',m==='vi');drawCols();drawRows()};
+$('mAt').addEventListener('click',()=>setM('at'));$('mVi').addEventListener('click',()=>setM('vi'));
+all();
+}
+</script>
