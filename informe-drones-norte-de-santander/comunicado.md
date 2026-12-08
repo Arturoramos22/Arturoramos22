@@ -1,8 +1,8 @@
 # COMUNICADO A LA OPINIÓN PÚBLICA
 
-Como ciudadano de Norte de Santander, alerto sobre la escalada de ataques con drones en nuestro departamento. Entre el 1 de enero y el 8 de diciembre de 2026 se han registrado **70 ataques**, con **127 víctimas directas**: 23 personas fallecidas y 104 heridas, 68 de ellas civiles. Los ataques ya alcanzan **10 municipios**, incluida Cúcuta.
+Como ciudadano de Norte de Santander, alerto sobre la escalada de ataques con drones en nuestro departamento. Entre el 1 de enero y el 8 de diciembre de 2026 se han registrado **72 ataques**, con **127 víctimas directas**: 23 personas fallecidas y 104 heridas, 68 de ellas civiles. Los ataques ya alcanzan **10 municipios**, incluida Cúcuta.
 
-En enero hubo 2 ataques; en noviembre, 17. El 23 de noviembre un dron atacó por primera vez la capital y dejó tres civiles heridos, entre ellos un bebé de 18 meses. En diciembre, drones lanzados contra sus casas mataron en Tibú al líder comunal Ever de Jesús Pantoja y en Sardinata a doña Crisanta Albarracín, de 76 años.
+En enero hubo 2 ataques; en noviembre, 19. El 23 de noviembre un dron atacó por primera vez la capital y dejó tres civiles heridos, entre ellos un bebé de 18 meses. En diciembre, drones lanzados contra sus casas mataron en Tibú al líder comunal Ever de Jesús Pantoja y en Sardinata a doña Crisanta Albarracín, de 76 años.
 
 Pido al Estado un registro oficial y público de estos ataques y de sus víctimas, y a los actores armados, respetar a la población civil. Invito a la ciudadanía a movilizarse pacíficamente por la vida y a no normalizar esta guerra.
 
