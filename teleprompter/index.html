@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Teleprompter Catatumbo</title>
+<meta name="claude:search" content="Teleprompter en español con el guion de las conclusiones del informe DRONES: Norte de Santander bajo ataque. La persona lee el texto que sube solo, ajusta velocidad y tamaño, edita el guion y puede grabarse con la cámara. Pantalla negra con letra blanca grande y una barra de controles abajo. También: apuntador, autocue, prompter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#000;color:#fff;color-scheme:dark;font:16px/1.4 Archivo,Arial,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+main{flex:1;position:relative;min-height:0}
+#view{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none;outline-offset:-3px}
+#text{max-width:21em;margin:auto;padding:0 28px;font-weight:600;line-height:1.35;overflow-wrap:break-word}
+#text p{margin:0 0 .8em}
+#view.mir #text{transform:scaleX(-1)}
+#mark{position:absolute;left:0;top:26%;border:12px solid transparent;border-left:18px solid #ff3b30;pointer-events:none}
+#count{position:absolute;inset:0;display:grid;place-items:center;background:#000c;font-size:min(40vw,40vh);font-weight:700}
+#cam{position:absolute;right:12px;bottom:12px;width:min(24vw,200px);border-radius:8px;transform:scaleX(-1);background:#222}
+#rec{position:absolute;right:12px;top:12px;background:#d70015;padding:6px 12px;border-radius:6px;font-weight:700}
+.panel{position:absolute;inset:0;background:#111;padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.panel h1{font-size:22px;margin:0}.panel p{margin:0;color:#ccc}
+textarea{flex:1;min-height:180px;width:100%;resize:none;background:#000;color:#fff;border:1px solid #666;border-radius:8px;padding:14px;font:18px/1.5 Archivo,Arial,sans-serif}
+#out{width:100%;min-height:120px;flex:1;background:#000}
+#msg{background:#fff;color:#000;padding:10px 16px}
+#bar{height:3px;background:#333}#bar i{display:block;height:100%;width:0;background:#ff3b30}
+footer{background:#1a1a1a;padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button,select{min-height:44px;padding:0 14px;border:0;border-radius:8px;background:#3a3a3a;color:#fff;font:600 16px Archivo,Arial,sans-serif;cursor:pointer}
+button[aria-pressed=true]{background:#fff;color:#000}
+#play{background:#fff;color:#000;min-width:104px}#record{background:#d70015}
+:focus-visible{outline:3px solid #6cb4ff;outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;font-size:15px}input[type=range]{width:120px;height:44px;accent-color:#fff}
+output{min-width:4.6em;font-variant-numeric:tabular-nums}#left{font-variant-numeric:tabular-nums;font-size:15px}
+</style></head><body>
+<main>
+<div id="view" tabindex="0" aria-label="Texto del teleprompter"><div id="text"></div></div>
+<div id="mark"></div><video id="cam" muted playsinline hidden></video><div id="rec" hidden>Grabando</div>
+<div id="count" hidden></div>
+<section class="panel" id="edit" hidden><h1>Editar el guion</h1><p>Deje una línea en blanco entre párrafos. Los cambios quedan guardados en este navegador.</p>
+<textarea id="src" aria-label="Guion"></textarea>
+<div class="row"><button id="done">Listo</button><button id="copy">Copiar</button><button id="reset">Volver al original</button></div></section>
+<section class="panel" id="result" hidden><h1>Su grabación</h1><video id="out" controls playsinline></video><p>El video solo existe en esta página: guárdelo antes de cerrarla.</p>
+<div class="row"><button id="save">Guardar video</button><button id="again">Volver al texto</button></div></section>
+</main>
+<div id="msg" role="status" hidden></div><div id="bar"><i></i></div>
+<footer>
+<button id="play">Iniciar</button><button id="top">Al inicio</button><button id="record" hidden>Grabar</button>
+<select id="ver" aria-label="Versión del guion"><option value="full">Versión completa</option><option value="short">Versión corta</option></select>
+<span id="left"></span>
+<label>Velocidad <input id="wpm" type="range" min="70" max="200" step="5" value="130"><output id="wo"></output></label>
+<label>Letra <input id="size" type="range" min="24" max="110" step="2" value="48"></label>
+<button id="mir" aria-pressed="false">Espejo</button><button id="ed">Editar</button><button id="camb" aria-pressed="false">Cámara</button><button id="fs">Pantalla completa</button>
+<claude-share></claude-share>
+</footer>
+<script>
+{
+const ORIG={full:`Norte de Santander bajo ataque. El Catatumbo es epicentro de una guerra a control remoto.
+
+En 2026 registramos al menos ciento tres ataques con drones en once municipios. Dejaron ciento setenta víctimas directas: treinta y cuatro muertos y ciento treinta y seis heridos.
+
+Seis de cada diez víctimas son civiles.
+
+Y la guerra se aceleró: cuatro de cada cinco ataques ocurrieron desde agosto. Tibú y El Tarra concentran dos de cada tres.
+
+¿De dónde salen esos drones? Según relató el periodista Jhon Jairo Jácome, un comandante del ELN le dijo que ellos mismos los están ensamblando. No está verificado de manera independiente. Pero si es cierto, incautar aparatos o controlar su importación no será suficiente.
+
+El ELN y el Frente 33 de las disidencias de las FARC se disputan el Catatumbo desde enero de 2025. El ELN y comunidades de la región han denunciado complicidad entre el Frente 33 y la Fuerza Pública. Son acusaciones, no hechos probados. Precisamente por eso, el Estado debía investigarlas a fondo.
+
+Mientras tanto, la gente huye. En 2025 fueron desplazadas más de ciento dos mil personas en el Catatumbo. Y hay familias que huyen de una vereda a otra, y pueden quedar por fuera de las cifras y de las ayudas.
+
+¿Y la protección? En 2025 se contrataron diecinueve sistemas antidrones, por cerca de ochenta mil millones de pesos. El Ejército no los recibió, porque no cumplían los requisitos. En diciembre de 2026, el nuevo contrato todavía estaba en trámite.
+
+Ni el gobierno anterior ni el actual han actuado con la contundencia que exige este fenómeno.
+
+También mueren soldados y policías. Muchos son jóvenes llenos de sueños, hijos de campesinos y de madres humildes. El Estado que los envía al Catatumbo tiene la obligación de protegerlos.
+
+Si todos los frentes intensifican la confrontación, enero de 2027 podrá ser el mes más violento de los últimos dos años en el Catatumbo.
+
+Por eso exigimos al Gobierno Nacional tres cosas: sistemas antidrones que funcionen, atención para todos los desplazados e investigación de todas las denuncias, sin importar de quién vengan ni a quién señalen.
+
+Y a los grupos armados les decimos: saquen a la población civil de la confrontación.
+
+Quienes pierden esta guerra son los habitantes del Catatumbo.`,
+short:`Norte de Santander bajo ataque. El Catatumbo es epicentro de una guerra a control remoto.
+
+En 2026 registramos al menos ciento tres ataques con drones y ciento setenta víctimas directas. Seis de cada diez son civiles.
+
+Cuatro de cada cinco ataques ocurrieron desde agosto. Y los sistemas antidrones contratados en 2025, por cerca de ochenta mil millones de pesos, no cumplieron los requisitos del Ejército.
+
+Ni el gobierno anterior ni el actual han actuado con la contundencia que exige este fenómeno.
+
+Si la confrontación se intensifica, enero de 2027 podrá ser el mes más violento de los últimos dos años en el Catatumbo.
+
+Exigimos sistemas antidrones que funcionen, atención para los desplazados e investigación de todas las denuncias. Y a los grupos armados: saquen a la población civil de la confrontación.
+
+Quienes pierden esta guerra son los habitantes del Catatumbo.`};
+const $=i=>document.getElementById(i),view=$('view'),text=$('text'),KEY='prompter-v1';
+let s={ver:'full',wpm:130,size:innerWidth<600?34:52,mir:false,txt:{}},pos=0,on=false,last=0,timer=0,stream=null,mr=null,blob=null,url='';
+try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)))}catch{}
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
+const cur=()=>s.txt[s.ver]??ORIG[s.ver];
+const words=()=>(cur().match(/\S+/g)||[]).length;
+const range=()=>Math.max(1,view.scrollHeight-view.clientHeight);
+const say=t=>{$('msg').textContent=t;$('msg').hidden=!t};
+function tick(){const r=range(),f=Math.min(1,pos/r),t=Math.ceil(words()/s.wpm*60*(1-f));
+ $('left').textContent='Quedan '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0');$('bar').firstChild.style.width=f*100+'%'}
+function lay(){const f=pos/range();text.style.fontSize=s.size+'px';
+ text.style.paddingTop=view.clientHeight*.26-s.size*.45+'px';text.style.paddingBottom=view.clientHeight*.7+'px';
+ view.classList.toggle('mir',s.mir);$('mir').setAttribute('aria-pressed',s.mir);
+ $('ver').value=s.ver;$('wpm').value=s.wpm;$('size').value=s.size;$('wo').textContent=s.wpm+' ppm';
+ pos=f*range();view.scrollTop=pos;tick()}
+function draw(){text.replaceChildren(...cur().split(/\n\s*\n/).filter(x=>x.trim()).map(x=>{const p=document.createElement('p');p.textContent=x.trim();return p}));lay()}
+function go(top){pos=top;view.scrollTop=top;tick()}
+function step(t){if(!on)return;
+ if(Math.abs(view.scrollTop-pos)>3)pos=view.scrollTop;
+ pos+=range()/(words()/s.wpm*60)*Math.min(.1,(t-last)/1000);last=t;view.scrollTop=pos;tick();
+ if(pos>=range()){pause();return}requestAnimationFrame(step)}
+function pause(){on=false;clearInterval(timer);timer=0;$('count').hidden=true;$('play').textContent='Iniciar'}
+function start(then){if(pos>=range()-2)go(0);let n=3;$('count').textContent=n;$('count').hidden=false;$('play').textContent='Pausar';
+ try{navigator.wakeLock?.request('screen').catch(()=>{})}catch{}
+ timer=setInterval(()=>{if(--n){$('count').textContent=n;return}
+  clearInterval(timer);timer=0;$('count').hidden=true;then?.();on=true;last=performance.now();requestAnimationFrame(step)},1000)}
+const toggle=()=>on||timer?pause():start();
+$('play').onclick=()=>{closeEdit();toggle()};
+$('top').onclick=()=>{pause();go(0)};
+view.onscroll=()=>{if(!on){pos=view.scrollTop;tick()}};
+$('wpm').oninput=e=>{s.wpm=+e.target.value;keep();lay()};
+$('size').oninput=e=>{s.size=+e.target.value;keep();lay()};
+$('mir').onclick=()=>{s.mir=!s.mir;keep();lay()};
+$('ver').onchange=e=>{pause();s.ver=e.target.value;keep();$('src').value=cur();draw();go(0)};
+$('ed').onclick=()=>{if(!$('edit').hidden)return closeEdit();pause();$('src').value=cur();$('edit').hidden=false;$('src').focus()};
+function closeEdit(){if($('edit').hidden)return;$('edit').hidden=true;draw();view.focus()}
+$('src').oninput=e=>{s.txt[s.ver]=e.target.value;keep();tick()};
+$('done').onclick=closeEdit;
+$('reset').onclick=()=>{delete s.txt[s.ver];keep();$('src').value=cur();tick()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(cur());say('Guion copiado.')}catch{$('src').select();say('Seleccionado: cópielo con su teclado.')}setTimeout(say,2500,'')};
+$('fs').onclick=()=>{const d=document;(d.fullscreenElement?d.exitFullscreen():d.documentElement.requestFullscreen?.()??Promise.reject()).catch(()=>say('Este navegador no permite pantalla completa aquí.'))};
+$('camb').onclick=async()=>{if(mr)return;
+ if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+ else try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:1920},height:{ideal:1080}},audio:true});$('cam').srcObject=stream;$('cam').play().catch(()=>{});say('')}
+ catch(e){say(e.name==='NotFoundError'?'No se encontró cámara o micrófono en este equipo.':'La cámara no está disponible aquí. Si acaba de dar permiso, pulse Cámara otra vez; si no, grabe con otro teléfono y use esta pantalla solo para leer.')}
+ $('cam').hidden=$('record').hidden=!stream;$('camb').setAttribute('aria-pressed',!!stream)};
+$('record').onclick=()=>{if(mr){mr.stop();return}
+ if(timer){pause();$('record').textContent='Grabar';return}
+ closeEdit();$('result').hidden=true;pause();go(0);$('record').textContent='Cancelar';
+ start(()=>{const type=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t)),bits=[];
+  try{mr=new MediaRecorder(stream,{...(type&&{mimeType:type}),videoBitsPerSecond:6e6});
+  mr.ondataavailable=e=>e.data.size&&bits.push(e.data);
+  mr.onstop=()=>{blob=new Blob(bits,{type:(mr.mimeType||type||'video/webm').split(';')[0]});mr=null;pause();$('rec').hidden=true;$('record').textContent='Grabar';
+   URL.revokeObjectURL(url);url=URL.createObjectURL(blob);$('out').src=url;$('result').hidden=false};
+  mr.start(1000);$('rec').hidden=false;$('record').textContent='Detener'}
+  catch{mr=null;$('record').textContent='Grabar';say('Este navegador no puede grabar video.')}})};
+$('again').onclick=()=>{$('out').pause();$('result').hidden=true};
+$('save').onclick=async()=>{try{const d=await window.claude?.use('downloads');if(!d)throw 0;await d.save({filename:'conclusiones-drones.'+(blob.type.includes('mp4')?'mp4':'webm'),data:blob});say('Video enviado a guardar. Compruebe el archivo antes de cerrar.')}
+ catch{say('No se guardó el video. Pulse Guardar video para intentarlo de nuevo y no cierre la página.')}};
+addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select,button,video')||!$('edit').hidden||!$('result').hidden)return;
+ const k=e.key;if(k===' '||k==='PageDown'){e.preventDefault();toggle()}
+ else if(k==='ArrowRight'||k==='ArrowLeft'){s.wpm=Math.max(70,Math.min(200,s.wpm+(k==='ArrowRight'?5:-5)));keep();lay()}
+ else if(k==='Home'){e.preventDefault();pause();go(0)}});
+const ro=new ResizeObserver(lay);ro.observe(view);
+document.fonts?.ready.then(lay);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,pos}));
+const boot=d=>{if(d?.s)Object.assign(s,d.s);draw();if(d?.pos)go(d.pos)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
