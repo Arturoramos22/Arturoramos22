@@ -45,7 +45,7 @@ output{min-width:4.6em;font-variant-numeric:tabular-nums}#left{font-variant-nume
 <div id="msg" role="status" hidden></div><div id="bar"><i></i></div>
 <footer>
 <button id="play">Iniciar</button><button id="top">Al inicio</button><button id="record" hidden>Grabar</button>
-<select id="ver" aria-label="Versión del guion"><option value="full">Versión completa</option><option value="short">Versión corta</option></select>
+<select id="ver" aria-label="Versión del guion"><option value="full">Declaración breve</option><option value="long">Versión larga</option></select>
 <span id="left"></span>
 <label>Velocidad <input id="wpm" type="range" min="70" max="200" step="5" value="130"><output id="wo"></output></label>
 <label>Letra <input id="size" type="range" min="24" max="110" step="2" value="48"></label>
@@ -55,6 +55,21 @@ output{min-width:4.6em;font-variant-numeric:tabular-nums}#left{font-variant-nume
 <script>
 {
 const ORIG={full:`Norte de Santander bajo ataque. El Catatumbo es epicentro de una guerra a control remoto.
+
+En 2026: ciento tres ataques con drones. Ciento setenta víctimas. Treinta y cuatro muertos y ciento treinta y seis heridos.
+
+Primero: la población civil pone la mayoría de las víctimas. Seis de cada diez. Entre los muertos hay un niño de catorce años y una mujer de setenta y seis, atacada en su propia casa.
+
+Segundo: la guerra se aceleró con el nuevo Gobierno. Setenta y nueve de los ciento tres ataques ocurrieron desde el 7 de agosto. El Gobierno lanzó la campaña militar Esparta, y después vinieron cuarenta ataques más.
+
+Tercero: el Estado no ha protegido a la gente. Diecinueve sistemas antidrones, cerca de ochenta mil millones de pesos, y el Ejército no los recibió porque no cumplían los requisitos.
+
+Cuarto: lo peor puede estar por venir. Si la confrontación se intensifica, enero de 2027 podrá ser el mes más violento de los últimos dos años en el Catatumbo.
+
+Exigimos sistemas antidrones que funcionen. Y a los grupos armados: saquen a la población civil de la guerra.
+
+Quienes pierden esta guerra son los habitantes del Catatumbo.`,
+long:`Norte de Santander bajo ataque. El Catatumbo es epicentro de una guerra a control remoto.
 
 En 2026 registramos al menos ciento tres ataques con drones en once municipios. Dejaron ciento setenta víctimas directas: treinta y cuatro muertos y ciento treinta y seis heridos.
 
@@ -86,25 +101,12 @@ Por eso exigimos al Gobierno Nacional tres cosas: sistemas antidrones que funcio
 
 Y a los grupos armados les decimos: saquen a la población civil de la confrontación.
 
-Quienes pierden esta guerra son los habitantes del Catatumbo.`,
-short:`Norte de Santander bajo ataque. El Catatumbo es epicentro de una guerra a control remoto.
-
-En 2026 registramos al menos ciento tres ataques con drones y ciento setenta víctimas directas. Seis de cada diez son civiles.
-
-La guerra ha tenido un giro aceleratorio desde la posesión del nuevo Gobierno: más de tres de cada cuatro ataques ocurrieron desde el 7 de agosto. El Gobierno cerró mesas de diálogo y lanzó una ofensiva militar, pero los drones no se detuvieron.
-
-Los sistemas antidrones contratados en 2025, por cerca de ochenta mil millones de pesos, no cumplieron los requisitos del Ejército.
-
-Ni el gobierno anterior ni el actual han actuado con la contundencia que exige este fenómeno.
-
-Si la confrontación se intensifica, enero de 2027 podrá ser el mes más violento de los últimos dos años en el Catatumbo.
-
-Exigimos sistemas antidrones que funcionen, atención para los desplazados e investigación de todas las denuncias. Y a los grupos armados: saquen a la población civil de la confrontación.
-
 Quienes pierden esta guerra son los habitantes del Catatumbo.`};
 const $=i=>document.getElementById(i),view=$('view'),text=$('text'),KEY='prompter-v1';
-let s={ver:'full',wpm:130,size:innerWidth<600?34:52,mir:false,txt:{}},pos=0,on=false,last=0,timer=0,stream=null,mr=null,blob=null,url='';
-try{Object.assign(s,JSON.parse(localStorage.getItem(KEY)))}catch{}
+let s={v:2,ver:'full',wpm:130,size:innerWidth<600?34:52,mir:false,txt:{}},pos=0,on=false,last=0,timer=0,stream=null,mr=null,blob=null,url='';
+// v2: "full" pasó a ser la declaración breve; lo editado antes en "full" se conserva en "long"
+const load=o=>{if(!o)return;if(o.v!==2){const x=o.txt||{};o={...o,v:2,ver:'full',txt:x.full!=null?{long:x.full}:{}}}Object.assign(s,o)};
+try{load(JSON.parse(localStorage.getItem(KEY)))}catch{}
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const cur=()=>s.txt[s.ver]??ORIG[s.ver];
 const words=()=>(cur().match(/\S+/g)||[]).length;
@@ -168,7 +170,7 @@ addEventListener('keydown',e=>{if(e.target.matches('textarea,input,select,button
 const ro=new ResizeObserver(lay);ro.observe(view);
 document.fonts?.ready.then(lay);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({s,pos}));
-const boot=d=>{if(d?.s)Object.assign(s,d.s);draw();if(d?.pos)go(d.pos)};
+const boot=d=>{const old=d?.s&&d.s.v!==2;load(d?.s);draw();if(d?.pos&&!old)go(d.pos)};
 hot?.ready?hot.ready(boot):boot(hot?.data);
 }
 </script></body></html>
